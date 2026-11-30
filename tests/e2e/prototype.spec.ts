@@ -372,6 +372,57 @@ test("storage denial keeps the app usable and offers export", async ({ page }) =
   await page.goto("/#/app/profil");
   await expect(page.getByLabel("Imię i nazwisko")).toHaveValue("Anna Kowalska");
 });
+for (const width of [1280, 390]) {
+  test(`unexpected render error shows recovery with stored data at ${width}px`, async ({
+    page,
+  }) => {
+    const external: string[] = [];
+    page.on("request", (request) => {
+      if (!request.url().startsWith("http://127.0.0.1:3106")) external.push(request.url());
+    });
+    await page.setViewportSize({ width, height: 900 });
+    // Simulate a rendering defect: date formatting throws while the flag is set.
+    await page.addInitScript(() => {
+      const proto = Intl.DateTimeFormat.prototype;
+      const original = Object.getOwnPropertyDescriptor(proto, "format")!.get!;
+      Object.defineProperty(proto, "format", {
+        configurable: true,
+        get() {
+          if (sessionStorage.getItem("simulate-crash")) throw new Error("Simulated defect");
+          return original.call(this);
+        },
+      });
+    });
+    await choose(page, "Anna Kowalska");
+    const stored = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+    expect(stored).toBeTruthy();
+    await page.evaluate(() => sessionStorage.setItem("simulate-crash", "1"));
+    await page.goto("/#/oferty/ai-product-manager");
+    const heading = page.getByRole("heading", { name: "Coś poszło nie tak", level: 1 });
+    await expect(heading).toBeFocused();
+    await expect(page.getByRole("alert")).toContainText("nie zostały usunięte");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    const downloaded = page.waitForEvent("download");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Pobierz kopię danych" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    const download = await downloaded;
+    expect(download.suggestedFilename()).toBe("doroboty-scenariusz-kopia.json");
+    expect(await readFile((await download.path())!, "utf8")).toBe(stored);
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Odśwież stronę" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.evaluate(() => sessionStorage.removeItem("simulate-crash"));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#\/app\/settings$/);
+    await expect(heading).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Ustawienia prototypu" })).toBeVisible();
+    expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(stored);
+    expect(external).toEqual([]);
+  });
+}
 test("map, hash deep links and unknown records work without external requests", async ({
   page,
 }) => {
