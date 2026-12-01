@@ -49,7 +49,7 @@ export function SettingsPage() {
   return (
     <>
       <PageTitle>Ustawienia prototypu</PageTitle>
-      <section className="prototype-panel prototype-form">
+      <section className="prototype-panel prototype-form ph-no-capture">
         <h2>Dane scenariusza</h2>
         <p>
           Zmiany są zapisane tylko w tej przeglądarce. Wysłanie linku innej osobie nie przenosi
@@ -93,7 +93,7 @@ export function SettingsPage() {
         )}
         {message && <p role="status">{message}</p>}
       </section>
-      <section className="prototype-panel prototype-form mt-6">
+      <section className="prototype-panel prototype-form mt-6 ph-no-capture">
         <h2>O prototypie</h2>
         <p>
           Wybór osoby zastępuje logowanie. Propozycje AI, Match Score i podsumowania odtwarzają

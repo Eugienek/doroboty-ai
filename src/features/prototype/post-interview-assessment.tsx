@@ -18,7 +18,7 @@ export function formatDuration(seconds: number) {
 /** Read-only summary shown after the decision. Employer view only. */
 export function AssessmentSummary({ assessment }: { assessment: Assessment }) {
   return (
-    <section className="assessment" aria-labelledby="assessment-summary-heading">
+    <section className="assessment ph-no-capture" aria-labelledby="assessment-summary-heading">
       <h3 id="assessment-summary-heading">Ocena po rozmowie</h3>
       <p className="record-caption">
         Zapisano <time dateTime={assessment.at}>{dateFormat.format(new Date(assessment.at))}</time>
@@ -147,7 +147,7 @@ export function PostInterviewAssessment({
   }
 
   return (
-    <section className="assessment" aria-labelledby={`${uid}-heading`}>
+    <section className="assessment ph-no-capture" aria-labelledby={`${uid}-heading`}>
       <div className="assessment-heading">
         <h3 id={`${uid}-heading`}>Ocena po rozmowie</h3>
         <span

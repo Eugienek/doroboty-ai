@@ -18,6 +18,7 @@ import { EmployerJobs, EmployerJobEditor, CompanyEditor } from "./employer";
 import { SettingsPage, PrivacyPage } from "./settings";
 import { CasePage } from "./case";
 import { CrashBoundary } from "./crash-boundary";
+import { PageviewTracker } from "../../lib/analytics";
 function AppRoutes() {
   return (
     <Routes>
@@ -153,6 +154,7 @@ export function App() {
     <CrashBoundary>
       <PrototypeProvider>
         <HashRouter>
+          <PageviewTracker />
           <AppRoutes />
         </HashRouter>
       </PrototypeProvider>
