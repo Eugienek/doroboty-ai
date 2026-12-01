@@ -1,5 +1,6 @@
-import { Component, useEffect, useRef, type ReactNode } from "react";
+import { Component, useEffect, useRef, type ErrorInfo, type ReactNode } from "react";
 import { TriangleAlert } from "lucide-react";
+import posthog from "posthog-js";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { STORAGE_KEY } from "./storage";
 import { downloadText } from "./settings";
@@ -23,6 +24,18 @@ export class CrashBoundary extends Component<{ children: ReactNode }, { failed: 
     return { failed: true };
   }
   private recover = () => this.setState({ failed: false });
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    if (
+      !import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN ||
+      !import.meta.env.VITE_PUBLIC_POSTHOG_HOST
+    )
+      return;
+    try {
+      posthog.captureException(error, { react_component_stack: info.componentStack });
+    } catch {
+      return;
+    }
+  }
   componentDidMount() {
     window.addEventListener("hashchange", this.recover);
   }
