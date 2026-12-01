@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { usePostHog } from "@posthog/react";
 import { Button } from "@/components/ui/button";
 import { FormSelect } from "@/components/ui/form-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -55,6 +56,7 @@ export function PostInterviewAssessment({
   saved?: Assessment;
 }) {
   const { run } = usePrototype();
+  const posthog = usePostHog();
   const rubric = rubricFor(application.jobId);
   const uid = useId();
   const [notes, setNotes] = useState(saved?.notes ?? "");
@@ -138,6 +140,11 @@ export function PostInterviewAssessment({
       },
     });
     if (ok) {
+      posthog.capture("interview_assessment_saved", {
+        criteria_count: rubric.criteria.length,
+        duration_seconds: durationSeconds,
+        is_update: Boolean(saved),
+      });
       setStartedAt(null);
       setElapsed(durationSeconds);
       setSaveStatus(
